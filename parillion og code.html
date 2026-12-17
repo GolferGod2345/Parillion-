@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PAR-ILLION — Golf & Video Games Trivia</title>
+  <meta name="description" content="A daily rarity trivia game inspired by Krillion, blending Golf and Video Games. Obvious answers leave you short—obscure deep cuts fly 1,000 yards!">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛳</text></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            links: {
+              950: '#04140e',
+              900: '#08261a',
+              800: '#0e3b28',
+              700: '#15543a',
+              600: '#1d724f',
+            },
+            cream: {
+              50: '#fdfcf8',
+              100: '#f7f4eb',
+              200: '#ebe5d5',
+            },
+            gold: {
+              400: '#f5c754',
+              500: '#e5a922',
+              600: '#c48912',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #04140e;
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(21, 84, 58, 0.55) 0%, rgba(4, 20, 14, 0) 65%),
+        radial-gradient(circle at 15% 85%, rgba(229, 169, 34, 0.08) 0%, transparent 45%),
+        repeating-linear-gradient(0deg, transparent, transparent 49px, rgba(255, 255, 255, 0.025) 50px),
+        repeating-linear-gradient(90deg, transparent, transparent 49px, rgba(255, 255, 255, 0.025) 50px);
+      color: #f7f4eb;
+      min-height: 100vh;
+    }
+
+    .club-card {
+      background: linear-gradient(145deg, rgba(14, 59, 40, 0.72), rgba(8, 38, 26, 0.88));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(247, 244, 235, 0.12);
+      box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.65);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.88) translateY(10px); }
+      70% { opacity: 1; transform: scale(1.03) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeSlideUp 0.38s ease-out forwards; }
+
+    #ballMarker {
+      transition: left 1.15s cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+    #ballTrail {
+      transition: width 1.15s cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+
+    @keyframes urgentPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+    .timer-urgent { animation: urgentPulse 0.6s infinite ease-in-out; }
+
+    @keyframes goldShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .shimmer-gold {
+      background: linear-gradient(90deg, #c48912, #f5c754, #fff2c2, #f5c754, #c48912);
+      background-size: 200% 100%;
+      animation: goldShimmer 2.8s linear infinite;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #04140e; }
+    ::-webkit-scrollbar-thumb { background: #15543a; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #1d724f; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold-500 selection:text-links-950">
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-[-10px]">
+    <div id="toastContent" class="px-5 py-2.5 rounded-full bg-cream-50 text-links-950 font-semibold text-sm shadow-xl border border-gold-400/50 flex items-center gap-2"></div>
+  </div>
+
+  <!-- Sticky Website Header -->
+  <header class="sticky top-0 z-40 border-b border-cream-50/10 bg-links-950/85 backdrop-blur-md">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow-lg shadow-gold-500/20 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5 text-links-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 21v-17l11 4-11 4" fill="currentColor" fill-opacity="0.25"/>
+            <path d="M4 21v-17l11 4-11 4"/>
+            <ellipse cx="14" cy="20" rx="6" ry="2" />
+          </svg>
+        </div>
+        <div class="text-left">
+          <div id="siteBrandTitle" class="font-serif font-extrabold text-lg sm:text-xl tracking-tight text-cream-50 leading-none">
+            PAR-<span class="text-gold-400">ILLION</span>
+          </div>
+          <div class="text-[10px] uppercase tracking-[0.18em] text-emerald-300/80 font-medium mt-0.5">Golf • Video Games</div>
+        </div>
+      </button>
+
+      <nav class="flex items-center gap-1 sm:gap-2">
+        <button onclick="navigateTo('home')" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-cream-100 hover:bg-links-800 transition-colors">Play</button>
+        <button onclick="navigateTo('how')" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-cream-100 hover:bg-links-800 transition-colors">How</button>
+        <button onclick="navigateTo('stats')" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-cream-100 hover:bg-links-800 transition-colors">Clubhouse</button>
+        <button onclick="navigateTo('settings')" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-cream-100 hover:bg-links-800 transition-colors">Settings</button>
+        <button id="muteBtn" onclick="toggleMute()" title="Toggle Sound" class="p-2 rounded-xl bg-links-800/80 hover:bg-links-700 border border-cream-50/10 text-cream-100 transition-colors ml-1">
+          <svg id="soundOnIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <svg id="soundOffIcon" class="w-4 h-4 hidden text-emerald-400/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="max-w-3xl mx-auto px-4 py-6 sm:py-8 min-h-[calc(100vh-120px)] flex flex-col justify-between">
+    <main class="flex-1 flex flex-col justify-center">
+
+      <!-- ==================== HOME VIEW ==================== -->
+      <section id="homeScreen" class="animate-fade-up space-y-6">
+        <div class="club-card rounded-3xl p-6 sm:p-8 text-center">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-400/20 mb-4">
+            Daily Rarity Trivia
+          </span>
+          <h1 class="font-serif text-3xl sm:text-5xl font-bold text-cream-50 leading-tight mb-3">
+            Drive Deep.<br>Think <span class="text-gold-400 italic">Rarer.</span>
+          </h1>
+          <p class="text-emerald-100/80 text-sm sm:text-base max-w-lg mx-auto mb-6 leading-relaxed">
+            7 prompts mixing <strong class="text-cream-50">Golf</strong> and <strong class="text-cream-50">Video Games</strong>. Obvious answers leave you short. Obscure deep cuts fly up to <span class="text-gold-400 font-semibold">1,000 yards</span> per shot.
+          </p>
+
+          <!-- Mode Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto mb-5">
+            <button id="dailyModeBtn" onclick="startGame('daily')" class="group relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-links-950 font-bold text-left shadow-lg shadow-gold-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
+              <div class="flex items-center justify-between mb-1">
+                <span id="dailyBtnTitle" class="text-base sm:text-lg">Daily Round</span>
+                <span id="dailyDateBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-links-950/15 uppercase tracking-wide"></span>
+              </div>
+              <p id="dailyBtnDesc" class="text-xs font-medium text-links-950/80">Fixed 7-prompt mix of Golf & Video Games</p>
+            </button>
+
+            <button onclick="startGame('random')" class="p-4 rounded-2xl bg-links-700/80 hover:bg-links-600/90 border border-emerald-400/25 text-cream-50 font-bold text-left hover:scale-[1.02] active:scale-[0.98] transition-all">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-base sm:text-lg">Unlimited / Random</span>
+                <span class="text-sm">🎲</span>
+              </div>
+              <p class="text-xs font-normal text-emerald-100/75">Freshly shuffled mix every round</p>
+            </button>
+          </div>
+
+          <!-- Solo Category Pills -->
+          <div class="grid grid-cols-2 gap-2.5 max-w-xl mx-auto mb-6">
+            <button onclick="startGame('golf')" class="p-3 rounded-2xl bg-links-800/75 hover:bg-links-700/90 border border-emerald-400/20 text-cream-50 font-semibold text-center hover:scale-[1.02] transition-all">
+              <div class="text-lg mb-0.5">⛳</div>
+              <div class="text-xs sm:text-sm">Golf Only</div>
+            </button>
+            <button onclick="startGame('games')" class="p-3 rounded-2xl bg-links-800/75 hover:bg-links-700/90 border border-purple-400/20 text-cream-50 font-semibold text-center hover:scale-[1.02] transition-all">
+              <div class="text-lg mb-0.5">🎮</div>
+              <div class="text-xs sm:text-sm">Games Only</div>
+            </button>
+          </div>
+
+          <!-- Quick Settings Summary -->
+          <div class="flex flex-wrap items-center justify-center gap-2 text-xs text-emerald-200/80 mb-5">
+            <span class="px-3 py-1 rounded-full bg-links-950/70 border border-cream-50/10">Shot Clock: <strong id="homeClockBadge" class="text-gold-400">25s</strong></span>
+            <span class="px-3 py-1 rounded-full bg-links-950/70 border border-cream-50/10">Autocorrect: <strong id="homeAutoBadge" class="text-emerald-300">Smart</strong></span>
+            <button onclick="navigateTo('settings')" class="underline underline-offset-2 hover:text-gold-400 transition-colors">Change</button>
+          </div>
+
+          <!-- Stats Summary -->
+          <div class="grid grid-cols-3 gap-2 max-w-md mx-auto pt-5 border-t border-cream-50/10">
+            <div>
+              <div id="statPlayed" class="text-xl sm:text-2xl font-bold text-cream-50">0</div>
+              <div class="text-[11px] uppercase tracking-wider text-emerald-300/75">Played</div>
+            </div>
+            <div>
+              <div id="statStreak" class="text-xl sm:text-2xl font-bold text-gold-400">0</div>
+              <div class="text-[11px] uppercase tracking-wider text-emerald-300/75">Daily Streak</div>
+            </div>
+            <div>
+              <div id="statBest" class="text-xl sm:text-2xl font-bold text-emerald-300">0 yds</div>
+              <div class="text-[11px] uppercase tracking-wider text-emerald-300/75">Best Drive</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== GAME VIEW ==================== -->
+      <section id="gameScreen" class="hidden space-y-5">
+        <div class="flex items-center justify-between gap-4 px-1">
+          <div class="flex items-center gap-2">
+            <span id="holeBadge" class="px-3 py-1 rounded-full bg-links-800 border border-emerald-400/25 text-xs font-bold uppercase tracking-wider text-cream-50">Hole 1 / 7</span>
+            <span id="categoryBadge" class="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">Golf</span>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] uppercase tracking-wider text-emerald-300/75">Total Distance</div>
+            <div id="runningYards" class="font-serif font-bold text-xl text-gold-400 leading-none">0 yds</div>
+          </div>
+        </div>
+
+        <div class="club-card rounded-3xl overflow-hidden">
+          <!-- Timer Bar -->
+          <div class="w-full h-2 bg-links-950/90 relative overflow-hidden">
+            <div id="timerBar" class="h-full bg-gradient-to-r from-emerald-400 to-gold-400 transition-all duration-100 ease-linear" style="width: 100%"></div>
+          </div>
+
+          <div class="p-6 sm:p-8">
+            <div class="flex items-center justify-between mb-4">
+              <span id="modeLabel" class="text-xs font-medium uppercase tracking-widest text-emerald-300/75">Daily Round</span>
+              <span id="timerText" class="font-mono font-bold text-sm px-2.5 py-1 rounded-lg bg-links-950/70 text-emerald-300 border border-cream-50/10">25s</span>
+            </div>
+
+            <h2 id="promptText" class="font-serif text-2xl sm:text-3xl font-bold text-cream-50 leading-snug mb-6">
+              Loading prompt...
+            </h2>
+
+            <!-- Input Area -->
+            <form id="answerForm" onsubmit="submitAnswer(event)" class="space-y-2.5">
+              <!-- Inline Error Message (Wrong answer not in database) -->
+              <p id="inlineError" class="hidden text-xs font-medium text-rose-400 px-1"></p>
+
+              <!-- Autocorrect Confirmation Prompt -->
+              <div id="autocorrectPrompt" class="hidden flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/35 text-xs text-cream-50">
+                <span>Did you mean <strong id="autocorrectWord" class="text-gold-400 font-extrabold"></strong>?</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="confirmAutocorrect()" class="px-2.5 py-1 rounded-lg bg-gold-400 text-links-950 font-bold hover:brightness-110 transition-all">Yes, use it</button>
+                  <button type="button" onclick="dismissAutocorrect()" class="px-2.5 py-1 rounded-lg bg-links-950/80 text-emerald-200 hover:text-cream-50 transition-colors">No</button>
+                </div>
+              </div>
+
+              <div class="relative flex flex-col sm:flex-row gap-2.5">
+                <input
+                  id="answerInput"
+                  type="text"
+                  autocomplete="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  oninput="handleInputChange()"
+                  placeholder="Type your rarest answer..."
+                  class="flex-1 w-full px-5 py-4 rounded-2xl bg-links-950/80 border-2 border-emerald-500/30 focus:border-gold-400 focus:outline-none text-cream-50 placeholder-emerald-200/40 text-base sm:text-lg font-medium transition-colors"
+                />
+                <button
+                  id="submitBtn"
+                  type="submit"
+                  class="px-7 py-4 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-links-950 font-bold text-base hover:brightness-110 active:scale-[0.98] transition-all shadow-lg shadow-gold-500/20 whitespace-nowrap"
+                >
+                  Tee Off 🏌️
+                </button>
+              </div>
+              <div class="flex items-center justify-between text-xs text-emerald-200/60 px-1 pt-0.5">
+                <span>Press <kbd class="px-1.5 py-0.5 rounded bg-links-950 border border-cream-50/15 font-mono">Enter</kbd> to swing</span>
+                <button type="button" onclick="skipPrompt()" class="hover:text-cream-50 underline underline-offset-2 transition-colors">Skip (Miss)</button>
+              </div>
+            </form>
+
+            <!-- Result Feedback Area -->
+            <div id="feedbackArea" class="hidden space-y-5 animate-pop">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-links-950/75 border border-cream-50/10">
+                <div class="space-y-1">
+                  <div class="text-xs uppercase tracking-wider text-emerald-300/70">Your Pick: <span id="userPickDisplay" class="text-cream-50 font-semibold"></span></div>
+                  <div id="tierBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-sm font-extrabold uppercase tracking-wide">Albatross</div>
+                </div>
+                <div class="text-left sm:text-right">
+                  <div id="pointsEarnedDisplay" class="font-serif text-3xl sm:text-4xl font-extrabold text-gold-400 leading-none">+1,000 yds</div>
+                  <div id="rawPointsDisplay" class="text-xs font-medium text-emerald-300/80 mt-1">100 pts</div>
+                </div>
+              </div>
+
+              <!-- Animated Fairway Yardage Meter -->
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-[11px] font-mono text-emerald-300/70 px-1">
+                  <span>0 yds (Tee)</span>
+                  <span>500 yds</span>
+                  <span class="text-gold-400 font-semibold">1,000 yds (Pin)</span>
+                </div>
+                <div class="relative h-8 rounded-full bg-links-950 border border-emerald-500/25 overflow-hidden flex items-center">
+                  <div class="absolute inset-0 opacity-20" style="background: repeating-linear-gradient(90deg, #1d724f 0px, #1d724f 24px, #0e3b28 24px, #0e3b28 48px);"></div>
+                  <div id="ballTrail" class="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-emerald-500/30 via-gold-400/50 to-gold-400/90" style="width: 0%"></div>
+                  <div id="ballMarker" class="absolute z-10 w-6 h-6 rounded-full bg-cream-50 shadow-[0_0_12px_rgba(245,199,84,0.85)] border-2 border-links-950 flex items-center justify-center -ml-3" style="left: 0%">
+                    <div class="w-1.5 h-1.5 rounded-full bg-links-800/40"></div>
+                  </div>
+                </div>
+              </div>
+
+              <p id="flavorText" class="text-sm sm:text-base text-emerald-100/90 leading-relaxed bg-links-800/45 p-4 rounded-xl border border-cream-50/5"></p>
+
+              <div>
+                <button type="button" onclick="toggleSamples()" class="text-xs font-semibold uppercase tracking-wider text-emerald-300 hover:text-gold-400 transition-colors flex items-center gap-1.5">
+                  <span id="sampleToggleIcon">▸</span> Peek at Sample Answers for this Hole
+                </button>
+                <div id="sampleAnswersBox" class="hidden mt-3 p-4 rounded-xl bg-links-950/80 border border-cream-50/10 space-y-2 text-xs"></div>
+              </div>
+
+              <button id="nextBtn" type="button" onclick="nextPrompt()" class="w-full py-4 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-links-950 font-extrabold text-base hover:brightness-110 active:scale-[0.98] transition-all shadow-lg">
+                Next Hole →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCORECARD VIEW ==================== -->
+      <section id="scorecardScreen" class="hidden animate-fade-up space-y-6">
+        <div class="club-card rounded-3xl p-6 sm:p-8">
+          <div class="text-center mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-gold-500/15 border border-gold-400/30 text-gold-400 text-xs font-bold uppercase tracking-widest mb-3">Clubhouse Log</span>
+            <h2 id="rankTitle" class="font-serif text-3xl sm:text-4xl font-bold text-cream-50 mb-2">Tour Pro</h2>
+            <div class="flex items-center justify-center gap-4 mt-3">
+              <div class="px-5 py-2.5 rounded-2xl bg-links-950/80 border border-cream-50/10">
+                <div class="text-[11px] uppercase tracking-wider text-emerald-300/75">Total Yardage</div>
+                <div id="finalYards" class="font-serif text-2xl sm:text-3xl font-extrabold text-gold-400">0 yds</div>
+              </div>
+              <div class="px-5 py-2.5 rounded-2xl bg-links-950/80 border border-cream-50/10">
+                <div class="text-[11px] uppercase tracking-wider text-emerald-300/75">Score</div>
+                <div id="finalPoints" class="font-serif text-2xl sm:text-3xl font-extrabold text-cream-50">0 / 700</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 mb-7">
+            <button onclick="copyScorecard()" class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-links-950 font-bold text-sm sm:text-base hover:brightness-110 active:scale-[0.98] transition-all shadow-lg flex items-center justify-center gap-2">
+              <span>📋</span> Copy Emoji Scorecard
+            </button>
+            <button onclick="navigateTo('home')" class="flex-1 py-3.5 px-5 rounded-2xl bg-links-700 hover:bg-links-600 border border-cream-50/15 text-cream-50 font-bold text-sm sm:text-base transition-all">
+              Play Another Round
+            </button>
+          </div>
+
+          <div class="space-y-3" id="breakdownList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== HOW TO PLAY VIEW ==================== -->
+      <section id="howScreen" class="hidden animate-fade-up space-y-5">
+        <div class="club-card rounded-3xl p-6 sm:p-8 space-y-5">
+          <h2 class="font-serif text-3xl font-bold text-cream-50">How to Play</h2>
+          <p class="text-sm sm:text-base text-emerald-100/85 leading-relaxed">
+            Each round has <strong>7 prompts</strong> spanning <strong>Golf</strong> and <strong>Video Games</strong>. The goal is to give a valid answer that <em>fewer</em> people think of!
+          </p>
+          <ul class="space-y-2 text-sm text-emerald-100/85 list-disc list-inside">
+            <li>If your answer isn't in the database, a small red notice appears above the box so you can keep trying.</li>
+            <li>If you misspell a close answer and press Enter, Smart Autocorrect asks <strong>Did you mean ...?</strong> before locking it in.</li>
+            <li>Once you finish today's Daily Round, it locks until tomorrow.</li>
+          </ul>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs pt-2">
+            <div class="px-3 py-2.5 rounded-xl bg-links-950/70 border border-cream-50/10 flex justify-between"><span class="text-slate-300">Bogey</span><span class="text-slate-400">100 yds</span></div>
+            <div class="px-3 py-2.5 rounded-xl bg-links-950/70 border border-cream-50/10 flex justify-between"><span class="text-amber-300">Too Clever</span><span class="text-amber-400">150 yds</span></div>
+            <div class="px-3 py-2.5 rounded-xl bg-links-950/70 border border-cream-50/10 flex justify-between"><span class="text-emerald-300">Par</span><span class="text-emerald-400">300 yds</span></div>
+            <div class="px-3 py-2.5 rounded-xl bg-links-950/70 border border-cream-50/10 flex justify-between"><span class="text-sky-300">Birdie</span><span class="text-sky-400">600 yds</span></div>
+            <div class="px-3 py-2.5 rounded-xl bg-links-950/70 border border-cream-50/10 flex justify-between"><span class="text-purple-300">Eagle</span><span class="text-purple-400">850 yds</span></div>
+            <div class="px-3 py-2.5 rounded-xl bg-gold-500/15 border border-gold-400/30 flex justify-between sm:col-span-3"><span class="text-gold-400 font-bold">Albatross / One in a Par-illion</span><span class="text-gold-300 font-bold">1,000 yds</span></div>
+          </div>
+          <button onclick="navigateTo('home')" class="px-6 py-3 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-links-950 font-bold text-sm">Back to Tee Box</button>
+        </div>
+      </section>
+
+      <!-- ==================== STATS / CLUBHOUSE VIEW ==================== -->
+      <section id="statsScreen" class="hidden animate-fade-up space-y-5">
+        <div class="club-card rounded-3xl p-6 sm:p-8 space-y-6">
+          <h2 class="font-serif text-3xl font-bold text-cream-50">Clubhouse Stats</h2>
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="p-4 rounded-2xl bg-links-950/70 border border-cream-50/10">
+              <div id="statsPlayed" class="text-3xl font-bold text-cream-50">0</div>
+              <div class="text-xs uppercase tracking-wider text-emerald-300/75 mt-1">Rounds Played</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-links-950/70 border border-cream-50/10">
+              <div id="statsStreak" class="text-3xl font-bold text-gold-400">0</div>
+              <div class="text-xs uppercase tracking-wider text-emerald-300/75 mt-1">Daily Streak</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-links-950/70 border border-cream-50/10">
+              <div id="statsBest" class="text-3xl font-bold text-emerald-300">0 yds</div>
+              <div class="text-xs uppercase tracking-wider text-emerald-300/75 mt-1">Best Drive</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="resetAllStats()" class="px-5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 text-sm font-semibold transition-colors">Reset Local Stats</button>
+            <button onclick="navigateTo('home')" class="px-5 py-2.5 rounded-xl bg-links-700 hover:bg-links-600 text-cream-50 text-sm font-semibold transition-colors">Back to Game</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SETTINGS VIEW ==================== -->
+      <section id="settingsScreen" class="hidden animate-fade-up space-y-5">
+        <div class="club-card rounded-3xl p-6 sm:p-8 space-y-6">
+          <h2 class="font-serif text-3xl font-bold text-cream-50">Settings</h2>
+
+          <!-- Shot Clock -->
+          <div class="space-y-2.5">
+            <label class="block text-xs font-bold uppercase tracking-widest text-emerald-300">Shot Clock Preset</label>
+            <div id="timePresetGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+          </div>
+
+          <!-- Autocorrect Toggle -->
+          <div class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-links-950/70 border border-cream-50/10">
+            <div>
+              <div class="font-semibold text-cream-50 text-sm sm:text-base">Smart Autocorrect</div>
+              <div class="text-xs text-emerald-200/70">Ask "Did you mean ...?" after pressing Enter on a close misspelling</div>
+            </div>
+            <button id="autoToggleBtn" onclick="toggleAutocorrect()" class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all"></button>
+          </div>
+
+          <!-- Custom Site Owner Name -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-widest text-emerald-300">Custom Site Brand Name</label>
+            <div class="flex gap-2">
+              <input id="ownerNameInput" type="text" placeholder="PAR-ILLION" class="flex-1 px-4 py-2.5 rounded-xl bg-links-950/80 border border-emerald-500/30 text-cream-50 text-sm focus:border-gold-400 focus:outline-none">
+              <button onclick="saveOwnerName()" class="px-4 py-2.5 rounded-xl bg-gold-400 text-links-950 font-bold text-sm hover:brightness-110">Save</button>
+            </div>
+          </div>
+
+          <button onclick="navigateTo('home')" class="px-6 py-3 rounded-2xl bg-links-700 hover:bg-links-600 text-cream-50 font-bold text-sm">Done</button>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="text-center text-xs text-emerald-300/50 py-5 mt-4">
+      <span id="footerBrand">PAR-ILLION</span> • Inspired by Krillion • Golf × Video Games
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIG & WEB AUDIO ENGINE
+    // =========================================================================
+    const DEFAULT_OWNER_NAME = 'PAR-ILLION';
+    const TIME_PRESETS = [
+      { key: 15, label: '15s Blitz' },
+      { key: 25, label: '25s Standard' },
+      { key: 45, label: '45s Relaxed' },
+      { key: 60, label: '60s Tour' },
+      { key: 0,  label: '∞ Untimed' }
+    ];
+
+    let audioCtx = null;
+    let isMuted = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', isMuted);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', !isMuted);
+      showToast(isMuted ? 'Sound muted' : 'Sound enabled');
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.15, volume = 0.1, delay = 0) {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playGolfThwack() {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(95, now + 0.075);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    }
+
+    function playTierSound(tierKey) {
+      playGolfThwack();
+      if (tierKey === 'miss') {
+        playTone(170, 'sawtooth', 0.28, 0.07, 0.08);
+      } else if (tierKey === 'common' || tierKey === 'clever') {
+        playTone(330, 'sine', 0.2, 0.09, 0.08);
+      } else if (tierKey === 'uncommon') {
+        playTone(392, 'sine', 0.2, 0.09, 0.08);
+        playTone(493.88, 'sine', 0.25, 0.09, 0.16);
+      } else if (tierKey === 'rare') {
+        playTone(440, 'triangle', 0.2, 0.09, 0.08);
+        playTone(554.37, 'triangle', 0.22, 0.09, 0.16);
+        playTone(659.25, 'triangle', 0.3, 0.1, 0.24);
+      } else if (tierKey === 'deep') {
+        playTone(523.25, 'triangle', 0.22, 0.1, 0.08);
+        playTone(659.25, 'triangle', 0.22, 0.1, 0.15);
+        playTone(783.99, 'triangle', 0.35, 0.11, 0.22);
+      } else if (tierKey === 'parillion') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          playTone(f, 'sine', 0.5, 0.12, 0.08 + i * 0.075);
+        });
+      }
+    }
+
+    function playTick() { playTone(880, 'sine', 0.05, 0.035); }
+
+    // =========================================================================
+    // 2. TIERS
+    // =========================================================================
+    const TIERS = {
+      miss: { key: 'miss', label: 'Miss / Out of Bounds', short: 'Miss', pts: 0, emoji: '⬛', badgeClass: 'bg-slate-800 text-slate-300 border border-slate-600' },
+      common: { key: 'common', label: 'Bogey • Common', short: 'Bogey', pts: 10, emoji: '⬜', badgeClass: 'bg-slate-200/15 text-slate-200 border border-slate-300/30' },
+      clever: { key: 'clever', label: 'Too Clever', short: 'Too Clever', pts: 15, emoji: '🟨', badgeClass: 'bg-amber-500/20 text-amber-300 border border-amber-400/40' },
+      uncommon: { key: 'uncommon', label: 'Par • Uncommon', short: 'Par', pts: 30, emoji: '🟩', badgeClass: 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' },
+      rare: { key: 'rare', label: 'Birdie • Rare', short: 'Birdie', pts: 60, emoji: '🟦', badgeClass: 'bg-sky-500/20 text-sky-300 border border-sky-400/40' },
+      deep: { key: 'deep', label: 'Eagle • Deep Cut', short: 'Eagle', pts: 85, emoji: '🟪', badgeClass: 'bg-purple-500/20 text-purple-300 border border-purple-400/40' },
+      parillion: { key: 'parillion', label: 'Albatross • One in a Par-illion', short: 'Par-illion', pts: 100, emoji: '🏆', badgeClass: 'shimmer-gold text-links-950 border border-gold-300 shadow-lg shadow-gold-500/30' }
+    };
+
+    // =========================================================================
+    // 3. PROMPTS (12 Total: 6 Golf, 6 Video Games)
+    // =========================================================================
+    const PROMPTS = [
+      // --- GOLF (6) ---
+      {
+        id: 'golf-1', category: 'Golf', prompt: 'Name a men\'s or women\'s golf major winner.',
+        answers: {
+          common: ['tiger woods', 'jack nicklaus', 'rory mcilroy', 'phil mickelson', 'arnold palmer', 'ben hogan', 'jordan spieth'],
+          clever: ['john daly', 'scottie scheffler', 'brooks koepka', 'jon rahm', 'dustin johnson', 'gary player'],
+          uncommon: ['bryson dechambeau', 'collin morikawa', 'justin thomas', 'xander schauffele', 'annika sorenstam', 'nelly korda', 'sam snead', 'bobby jones', 'tom watson', 'seve ballesteros'],
+          rare: ['hideki matsuyama', 'ernie els', 'vijay singh', 'nick faldo', 'greg norman', 'adam scott', 'jason day', 'zach johnson', 'bubba watson', 'lydia ko', 'inbee park'],
+          deep: ['y e yang', 'trevor immelman', 'michael campbell', 'ben curtis', 'todd hamilton', 'shaun micheel', 'rich beem', 'paul lawrie', 'kathy whitworth', 'babe zaharias'],
+          parillion: ['orville moody', 'jack fleck', 'bob tway', 'wayne grady', 'mark brooks', 'jeff sluman', 'larry mize', 'fuzzy zoeller', 'hubert green', 'lou graham']
+        },
+        facts: {
+          common: 'All-time legends—straight down the center, but very popular picks.',
+          clever: 'Current tour stars and crowd favorites everyone immediately recalls.',
+          uncommon: 'Multi-major champions and LPGA icons.',
+          rare: 'Green jackets, Claret Jugs, and global legends!',
+          deep: 'Unforgettable major upsets and historic pioneers.',
+          parillion: 'Certified golf historian! Pure Albatross precision.'
+        }
+      },
+      {
+        id: 'golf-2', category: 'Golf', prompt: 'Name a famous golf course.',
+        answers: {
+          common: ['augusta national', 'augusta', 'st andrews', 'old course', 'pebble beach', 'tpc sawgrass', 'sawgrass'],
+          clever: ['pinehurst', 'pinehurst no 2', 'bethpage black', 'torrey pines', 'whistling straits'],
+          uncommon: ['oakmont', 'cypress point', 'royal troon', 'shinnecock hills', 'winged foot', 'riviera', 'kapalua', 'carnoustie', 'tpc scottsdale'],
+          rare: ['bandon dunes', 'pacific dunes', 'kiawah island', 'harbour town', 'spyglass hill', 'royal birkdale', 'muirfield', 'valhalla', 'chambers bay', 'quail hollow', 'east lake'],
+          deep: ['merion', 'seminole', 'prairie dunes', 'royal county down', 'royal melbourne', 'turnberry', 'ballybunion', 'sand hills', 'cabot cliffs', 'barn bougle'],
+          parillion: ['fishers island', 'national golf links', 'crystal downs', 'friars head', 'tara iti', 'royal dornoch', 'portmarnock', 'sunningdale', 'walton heath', 'muirfield village']
+        },
+        facts: {
+          common: 'The cathedrals of golf featured on TV every spring and summer.',
+          clever: 'Famous public and major hosts right at the top of everyone\'s mind.',
+          uncommon: 'Tough U.S. Open and Open Championship venues.',
+          rare: 'Bucket-list links courses and architectural gems.',
+          deep: 'Top-20 world rankings connoisseur territory!',
+          parillion: 'Course-architecture mastery! One in a Par-illion.'
+        }
+      },
+      {
+        id: 'golf-3', category: 'Golf', prompt: 'Name a club you carry in a golf bag.',
+        answers: {
+          common: ['driver', 'putter', 'sand wedge', 'pitching wedge', '7 iron', '9 iron', '5 iron', '3 wood'],
+          clever: ['lob wedge', 'gap wedge', 'hybrid', '60 degree', '56 degree'],
+          uncommon: ['4 iron', '6 iron', '8 iron', '5 wood', '7 wood', '3 iron', '2 iron', 'approach wedge'],
+          rare: ['1 iron', 'chipper', 'driving iron', '4 hybrid', '5 hybrid', '52 degree', '54 degree', '58 degree', '64 degree', '9 wood'],
+          deep: ['spoon', 'brassie', 'mashie', 'niblick', 'cleek', 'baffy', 'jigger', 'mid iron'],
+          parillion: ['bashie', 'mashie niblick', 'sammy', 'rut iron', 'water iron', 'lefty wedge', 'belly putter', 'broomstick putter']
+        },
+        facts: {
+          common: 'The core clubs every golfer pulls out a dozen times a round.',
+          clever: 'Specialty wedges and hybrids everyone loves mentioning.',
+          uncommon: 'Specific numbered irons and fairway woods.',
+          rare: 'The dreaded 1-iron—even Lee Trevino joked about holding one in a storm!',
+          deep: 'Classic hickory-era club names! Smooth Eagle.',
+          parillion: 'Antique golf bag royalty! 1,000 yards straight to the pin.'
+        }
+      },
+      {
+        id: 'golf-4', category: 'Golf', prompt: 'Name a golf scoring term, shot type, or hazard.',
+        answers: {
+          common: ['birdie', 'par', 'bogey', 'eagle', 'hole in one', 'ace', 'bunker', 'sand trap', 'water hazard', 'slice', 'hook', 'fade', 'draw'],
+          clever: ['albatross', 'double eagle', 'double bogey', 'rough', 'fairway', 'green', 'mulligan', 'gimme', 'stinger'],
+          uncommon: ['condor', 'triple bogey', 'divot', 'shank', 'chunk', 'fat', 'thin', 'topped', 'whiff', 'push', 'pull', 'flop shot', 'bump and run', 'pitch', 'chip'],
+          rare: ['ostrich', 'snowman', 'fried egg', 'plugged lie', 'yips', 'lip out', 'horseshoe', 'skulled', 'chili dip', 'duff', 'sky mark', 'dogleg', 'fescue', 'penalty area'],
+          deep: ['stymie', 'dormie', 'bisque', 'guttie', 'featherie', 'rub of the green', 'up and down', 'sand save', 'scramble', 'nassau', 'skins'],
+          parillion: ['barkie', 'sandy', 'arnies', 'seve', 'hogans', 'greenie', 'poley', 'snake', 'frog hair', 'dance floor', 'texas wedge', 'foot wedge']
+        },
+        facts: {
+          common: 'Everyday scorecard and ball-flight vocabulary.',
+          clever: 'Fun terms almost every casual golfer knows.',
+          uncommon: 'The good, the bad, and the ugly of weekend golf!',
+          rare: 'Colorful slang straight from the fairway.',
+          deep: 'Match-play rules and historic golf lore.',
+          parillion: 'Pure caddie-shack vocabulary! Albatross drive.'
+        }
+      },
+      {
+        id: 'golf-5', category: 'Golf', prompt: 'Name a golf equipment or ball brand.',
+        answers: {
+          common: ['titleist', 'callaway', 'taylormade', 'ping', 'nike', 'adidas', 'footjoy', 'puma'],
+          clever: ['cobra', 'mizuno', 'srixon', 'cleveland', 'scotty cameron', 'bridgestone', 'odyssey'],
+          uncommon: ['wilson', 'wilson staff', 'pxg', 'vokey', 'under armour', 'vice', 'kirkland', 'maxfli', 'top flite'],
+          rare: ['tour edge', 'xxio', 'bettinardi', 'l a b', 'lab golf', 'toulon', 'evnroll', 'snell', 'volvik', 'chrome soft', 'pro v1', 'malbon'],
+          deep: ['honma', 'miura', 'macgregor', 'ram', 'hogan', 'ben hogan', 'spalding', 'slazenger', 'dunlop', 'powerbilt', 'lynx'],
+          parillion: ['takomo', 'sub 70', 'haywood', 'oncore', 'seed golf', 'kyoei', 'epon', 'vega', 'seemore', 'pyramids']
+        },
+        facts: {
+          common: 'The giants lining every pro shop wall.',
+          clever: 'Cult-favorite irons and putters everyone respects.',
+          uncommon: 'Great value, DTC, and tour-proven brands.',
+          rare: 'Boutique putter makers and high-visibility ball brands.',
+          deep: 'Forged Japanese legends and vintage bag classics.',
+          parillion: 'True club-fitter deep cut! 1,000 yards pure.'
+        }
+      },
+      {
+        id: 'golf-6', category: 'Golf', prompt: 'Name a famous golf tournament.',
+        answers: {
+          common: ['masters', 'the masters', 'us open', 'u s open', 'british open', 'the open', 'open championship', 'pga championship', 'ryder cup'],
+          clever: ['players championship', 'the players', 'wm phoenix open', 'phoenix open', 'presidents cup', 'solheim cup'],
+          uncommon: ['tour championship', 'arnold palmer', 'arnold palmer invitation', 'memorial', 'memorial tournament', 'genesis invitational', 'att pebble beach', 'pebble beach pro am', 'bmw championship'],
+          rare: ['travelers championship', 'rbc heritage', 'charles schwab', 'wells fargo', 'truist', 'valspar', 'honda classic', 'cognizant classic', 'john deere classic', 'rocket mortgage', 'barracuda'],
+          deep: ['chevron championship', 'evian championship', 'kpmg womens pga', 'us womens open', 'walker cup', 'curtis cup', 'curtis', 'dunhill links', 'scottish open', 'irish open', 'dubai desert classic'],
+          parillion: ['alfred dunhill', 'omega european masters', 'nedbank golf challenge', 'hong kong open', 'australian open', 'canadian open', 'zozo championship', 'cj cup', 'sony open', 'sentry']
+        },
+        facts: {
+          common: 'The four majors and golf\'s biggest team showdown.',
+          clever: 'The "Fifth Major" and rowdiest party holes on tour.',
+          uncommon: 'Signature events and FedExCup Playoff stops.',
+          rare: 'Reliable weekly PGA Tour staples.',
+          deep: 'Women\'s majors, amateur cups, and European links classics.',
+          parillion: 'Global tour encyclopedic recall! One in a Par-illion.'
+        }
+      },
+
+      // --- VIDEO GAMES (6) ---
+      {
+        id: 'games-1', category: 'Video Games', prompt: 'Name a video game console or handheld.',
+        answers: {
+          common: ['playstation', 'ps5', 'ps4', 'ps2', 'ps1', 'xbox', 'xbox 360', 'xbox one', 'nintendo switch', 'switch', 'wii', 'n64', 'game boy', 'ds', '3ds'],
+          clever: ['gamecube', 'snes', 'super nintendo', 'nes', 'sega genesis', 'dreamcast', 'psp', 'ps vita', 'steam deck'],
+          uncommon: ['wii u', 'game boy advance', 'gba', 'game boy color', 'gbc', 'ps3', 'xbox series x', 'atari 2600', 'master system', 'saturn'],
+          rare: ['game gear', 'neo geo', 'turbografx 16', 'turbografx', 'virtual boy', 'n gage', 'n-gage', 'ouya', 'stadia', '3do', 'jaguar', 'atari jaguar', 'colecovision', 'intellivision'],
+          deep: ['wonderswan', 'lynx', 'atari lynx', 'philips cd i', 'cd-i', 'amiga cd32', 'pippin', 'vectrex', 'analogue pocket', 'playdate', 'rog ally'],
+          parillion: ['gizmondo', 'game com', 'game.com', 'magnavox odyssey', 'odyssey', 'bally astrocade', 'fairchild channel f', 'fm towns marty', 'casio loopy', 'gp2x', 'dingoo']
+        },
+        facts: {
+          common: 'Living-room and backpack icons sold by the tens of millions.',
+          clever: 'Beloved retro legends and modern handheld PCs.',
+          uncommon: 'Classic mid-generation consoles and handheld upgrades.',
+          rare: 'Quirky cult systems and short-lived challengers!',
+          deep: 'Niche Japanese handhelds and boutique indie hardware.',
+          parillion: 'Museum-grade hardware historian! Pure Albatross.'
+        }
+      },
+      {
+        id: 'games-2', category: 'Video Games', prompt: 'Name a video game developer or publisher.',
+        answers: {
+          common: ['nintendo', 'sony', 'microsoft', 'ea', 'ubisoft', 'activision', 'rockstar', 'epic games', 'valve', 'capcom', 'sega', 'square enix'],
+          clever: ['fromsoftware', 'from software', 'bethesda', 'blizzard', 'bandai namco', 'konami', 'riot games', 'naughty dog', 'insomniac', 'mojang', 'atlus'],
+          uncommon: ['santa monica', 'guerrilla', 'sucker punch', 'cd projekt red', 'larian', 'team cherry', 'remedy', 'kojima productions', 'bungie', 'id software', 'bioware', 'obsidian'],
+          rare: ['supergiant', 'supergiant games', 'devolver', 'devolver digital', 'annapurna', 'toby fox', 'concernedape', 'motion twin', 'subset games', 'klei', 'rare', 'hal laboratory'],
+          deep: ['treasure', 'clover studio', 'platinumgames', 'platinum games', 'grasshopper manufacture', 'arc system works', 'falcom', 'nihon falcom', 'vanillaware', 'monolith soft', 'level 5'],
+          parillion: ['looking glass', 'troika games', 'bullfrog', 'black isle', 'westwood', 'psygnosis', 'cinemaware', 'origin systems', 'microprose', 'lucasarts', 'sierra']
+        },
+        facts: {
+          common: 'The mega-publishers powering gaming\'s biggest franchises.',
+          clever: 'Fan-favorite AAA studios everyone praises online.',
+          uncommon: 'RPG giants and acclaimed modern storytellers.',
+          rare: 'Indie royalty behind Hades, Hollow Knight, and Stardew Valley!',
+          deep: 'Action-game masters and cult Japanese studios.',
+          parillion: 'Golden-age PC studio legend! 1,000 yards pure gold.'
+        }
+      },
+      {
+        id: 'games-3', category: 'Video Games', prompt: 'Name an iconic video game protagonist.',
+        answers: {
+          common: ['mario', 'luigi', 'link', 'sonic', 'master chief', 'pikachu', 'steve', 'kratos', 'lara croft', 'pacman', 'pac-man', 'solid snake'],
+          clever: ['samus', 'samus aran', 'cloud', 'cloud strife', 'arthur morgan', 'geralt', 'john marston', 'kirby', 'donkey kong', 'fox mccloud'],
+          uncommon: ['commander shepard', 'ezio', 'aloy', 'ellie', 'joel', 'nathan drake', 'dante', 'leon kennedy', 'jill valentine', 'ryu', 'megaman', 'mega man', 'sora', 'doomguy', 'doom slayer'],
+          rare: ['zagreus', 'madeline', 'hollow knight', 'the knight', 'hornet', 'sans', 'frisk', 'cheil', 'chell', 'gordon freeman', 'bayonetta', '2b', 'joker', 'phoenix wright'],
+          deep: ['raziel', 'garrett', 'jc denton', 'guybrush threepwood', 'manny calavera', 'amaterasu', 'wander', 'kat', 'shantae', 'shovel knight', 'sam porter'],
+          parillion: ['nameless one', 'harry du bois', 'harrier du bois', 'klonoa', 'tomba', 'gex', 'croc', 'vivi', 'chrono', 'crono', 'ness', 'lucas', 'ishmael']
+        },
+        facts: {
+          common: 'Mascots recognizable to everyone on the planet.',
+          clever: 'Beloved heroes from the greatest RPGs and action games.',
+          uncommon: 'Iconic leads from sci-fi, horror, and fighting classics.',
+          rare: 'Modern indie legends and fan-favorite silent heroes!',
+          deep: 'Point-and-click, stealth, and cult PS2-era icons.',
+          parillion: 'Deep narrative RPG royalty! Straight into the cup.'
+        }
+      },
+      {
+        id: 'games-4', category: 'Video Games', prompt: 'Name an indie video game.',
+        answers: {
+          common: ['minecraft', 'terraria', 'stardew valley', 'undertale', 'hollow knight', 'among us', 'cuphead', 'hades', 'celeste', 'balatro'],
+          clever: ['dead cells', 'shovels', 'shovel knight', 'slay the spire', 'vampire survivors', 'subnautica', 'outer wilds', 'disco elysium', 'limbo', 'inside'],
+          uncommon: ['balatro', 'binding of isaac', 'ftl', 'faster than light', 'into the breach', 'baba is you', 'tunic', 'animal well', 'dave the diver', 'inscryption', 'omori', 'oneshot', 'katana zero', 'hotline miami'],
+          rare: ['kentucky route zero', 'return of the obra dinn', 'obra dinn', 'papers please', 'norco', 'citizen sleeper', 'signalis', 'crow country', 'ultrakill', 'neon white', 'fez', 'braid', 'cave story'],
+          deep: ['crosscode', 'hyper light drifter', 'rain world', 'noita', 'kengo', 'kenshi', 'rimworld', 'factorio', 'dwarf fortress', 'la mulana', 'spela', 'spelunky'],
+          parillion: ['hypnospace outlaw', 'caves of qud', 'cogmind', 'cruelty squad', 'elona', 'yume nikki', 'off', 'lisa the painful', 'immortality', 'her story', 'golden idol']
+        },
+        facts: {
+          common: 'Massive indie hits that rivaled AAA sales.',
+          clever: 'Modern indie darlings everyone recommends on Steam.',
+          uncommon: 'Puzzle, roguelike, and mystery masterpieces.',
+          rare: 'Critics\' choice narrative and retro-horror gems!',
+          deep: 'Brutally deep simulations and cult indie classics.',
+          parillion: 'True Steam hidden-gem connoisseur! One in a Par-illion.'
+        }
+      },
+      {
+        id: 'games-5', category: 'Video Games', prompt: 'Name a video game genre or subgenre.',
+        answers: {
+          common: ['fps', 'first person shooter', 'rpg', 'action', 'adventure', 'platformer', 'racing', 'sports', 'puzzle', 'strategy', 'horror', 'fighting', 'simulation'],
+          clever: ['roguelike', 'roguelite', 'metroidvania', 'soulslike', 'souls like', 'battle royale', 'moba', 'mmo', 'mmorpg', 'sandbox', 'stealth', 'rhythm'],
+          uncommon: ['jrpg', 'crpg', 'arpg', 'rts', 'turn based', 'deckbuilder', 'visual novel', 'survival horror', 'hack and slash', 'bullet hell', 'shmup', 'tower defense', 'auto battler', 'open world'],
+          rare: ['immersive sim', 'boomer shooter', 'cozy game', 'farming sim', 'walking simulator', 'point and click', 'beat em up', 'shoot em up', 'gacha', 'clicker', 'idle', 'party game', 'card game'],
+          deep: ['grand strategy', '4x', 'character action', 'spectacle fighter', 'extraction shooter', 'dating sim', 'management sim', 'colony sim', 'sokoban', 'nonogram', 'picross', 'dungeon crawler'],
+          parillion: ['kusoge', 'danmaku', 'strand type', 'brawler', 'rail shooter', 'light gun', 'text adventure', 'interactive fiction', 'mud', 'fmv', 'edutainment']
+        },
+        facts: {
+          common: 'Top-level store categories on every console.',
+          clever: 'The buzzword subgenres dominating modern indie releases!',
+          uncommon: 'Classic PC and arcade-born specialties.',
+          rare: 'Specific design philosophies like immersive sims and shmups.',
+          deep: 'Ultra-specific strategy and puzzle classifications.',
+          parillion: 'Arcade & design-theory expert! Pure Albatross drive.'
+        }
+      },
+      {
+        id: 'games-6', category: 'Video Games', prompt: 'Name a video game franchise or series.',
+        answers: {
+          common: ['mario', 'zelda', 'pokemon', 'call of duty', 'cod', 'gta', 'grand theft auto', 'fifa', 'halo', 'sonic', 'final fantasy', 'minecraft', 'fortnite', 'resident evil', 'assassins creed'],
+          clever: ['dark souls', 'elden ring', 'god of war', 'metal gear', 'the witcher', 'mass effect', 'elder scrolls', 'skyrim', 'fallout', 'red dead', 'smash bros', 'street fighter', 'mortal kombat'],
+          uncommon: ['persona', 'shin megami tensei', 'dragon quest', 'kingdom hearts', 'monster hunter', 'yakuza', 'like a dragon', 'bioshock', 'borderlands', 'doom', 'quake', 'half life', 'portal', 'diablo', 'starcraft'],
+          rare: ['metroid', 'castlevania', 'mega man', 'fire emblem', 'xenoblade', 'kirby', 'animal crossing', 'pikmin', 'splatoon', 'bayonetta', 'devil may cry', 'silent hill', 'tekken', 'soulcalibur'],
+          deep: ['suikoden', 'xeno', 'trails', 'kiseki', 'ys', 'disgaea', 'etrian odyssey', 'advance wars', 'golden sun', 'f zero', 'f-zero', 'star fox', 'earthbound', 'mother'],
+          parillion: ['pani', 'panzer dragoon', 'shenmue', 'legacy of kain', 'deus ex', 'system shock', 'thief', 'hitman', 'armored core', 'kings field', 'tales of', 'breath of fire', 'wild arms']
+        },
+        facts: {
+          common: 'Billion-dollar juggernauts everyone has played.',
+          clever: 'Critically adored series that dominate top-100 lists.',
+          uncommon: 'Essential pillars of RPG, shooter, and fighting history.',
+          rare: 'Beloved Nintendo, horror, and Capcom classics.',
+          deep: 'Cult JRPG and handheld franchises with fiercely loyal fans.',
+          parillion: 'Certified video game archivist! 1,000 yards pure.'
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 4. SETTINGS, STATS, IP LOCK & NAVIGATION
+    // =========================================================================
+    const TOTAL_HOLES = 7;
+    let currentMode = 'daily';
+    let roundPrompts = [];
+    let currentHoleIndex = 0;
+    let roundResults = [];
+    let totalPoints = 0;
+    let timerInterval = null;
+    let timeRemaining = 25;
+    let lastTickSecond = 6;
+    let isLocked = false;
+    let pendingAutocorrect = null;
+    let cachedClientIP = null;
+
+    function getSettings() {
+      try {
+        const raw = localStorage.getItem('parillion_settings');
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { seconds: 25, autocorrect: true, ownerName: DEFAULT_OWNER_NAME };
+    }
+
+    function saveSettings(s) {
+      try { localStorage.setItem('parillion_settings', JSON.stringify(s)); } catch (e) {}
+      applySettingsUI();
+    }
+
+    function applySettingsUI() {
+      const s = getSettings();
+      const brand = s.ownerName || DEFAULT_OWNER_NAME;
+      document.getElementById('siteBrandTitle').innerHTML = brand === 'PAR-ILLION' ? 'PAR-<span class="text-gold-400">ILLION</span>' : brand;
+      document.getElementById('footerBrand').textContent = brand;
+      document.getElementById('homeClockBadge').textContent = s.seconds === 0 ? '∞ Untimed' : `${s.seconds}s`;
+      document.getElementById('homeAutoBadge').textContent = s.autocorrect ? 'Smart' : 'Off';
+      document.getElementById('ownerNameInput').value = brand;
+
+      const grid = document.getElementById('timePresetGrid');
+      grid.innerHTML = TIME_PRESETS.map(p => {
+        const active = s.seconds === p.key;
+        return `<button onclick="setTimePreset(${p.key})" class="px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${active ? 'bg-gold-400 text-links-950 border-gold-300' : 'bg-links-950/70 text-cream-100 border-cream-50/10 hover:bg-links-800'}">${p.label}</button>`;
+      }).join('');
+
+      const autoBtn = document.getElementById('autoToggleBtn');
+      autoBtn.textContent = s.autocorrect ? 'On (Smart)' : 'Off (Strict)';
+      autoBtn.className = s.autocorrect
+        ? 'px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-emerald-400 text-links-950'
+        : 'px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-slate-700 text-slate-200';
+    }
+
+    function setTimePreset(sec) {
+      const s = getSettings();
+      s.seconds = sec;
+      saveSettings(s);
+      showToast(sec === 0 ? 'Shot clock set to Untimed' : `Shot clock set to ${sec}s`);
+    }
+
+    function toggleAutocorrect() {
+      const s = getSettings();
+      s.autocorrect = !s.autocorrect;
+      saveSettings(s);
+      showToast(s.autocorrect ? 'Smart Autocorrect enabled' : 'Strict Spelling enabled');
+    }
+
+    function saveOwnerName() {
+      const val = document.getElementById('ownerNameInput').value.trim();
+      const s = getSettings();
+      s.ownerName = val || DEFAULT_OWNER_NAME;
+      saveSettings(s);
+      showToast('Site brand name updated!');
+    }
+
+    async function fetchClientIP() {
+      if (cachedClientIP) return cachedClientIP;
+      try {
+        const res = await fetch('https://api.ipify.org?format=json', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          cachedClientIP = data.ip || null;
+        }
+      } catch (e) {}
+      return cachedClientIP;
+    }
+
+    function getDailyLocks() {
+      try {
+        const raw = localStorage.getItem('parillion_daily_locks');
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {};
+    }
+
+    function isDailyLockedForToday() {
+      const today = getTodayKey();
+      const stats = getStats();
+      if (stats.lastDailyKey === today) return true;
+      const locks = getDailyLocks();
+      if (cachedClientIP && locks[today] && locks[today].includes(cachedClientIP)) return true;
+      return false;
+    }
+
+    function recordDailyCompletion() {
+      const today = getTodayKey();
+      const locks = getDailyLocks();
+      if (!locks[today]) locks[today] = [];
+      if (cachedClientIP && !locks[today].includes(cachedClientIP)) {
+        locks[today].push(cachedClientIP);
+      }
+      try { localStorage.setItem('parillion_daily_locks', JSON.stringify(locks)); } catch (e) {}
+    }
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getStats() {
+      try {
+        const raw = localStorage.getItem('parillion_stats');
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { played: 0, streak: 0, bestYards: 0, lastDailyKey: null };
+    }
+
+    function saveStats(stats) {
+      try { localStorage.setItem('parillion_stats', JSON.stringify(stats)); } catch (e) {}
+    }
+
+    function resetAllStats() {
+      saveStats({ played: 0, streak: 0, bestYards: 0, lastDailyKey: null });
+      try { localStorage.removeItem('parillion_daily_locks'); } catch (e) {}
+      updateStatsViews();
+      showToast('Stats & daily lock cleared.');
+    }
+
+    function updateStatsViews() {
+      const stats = getStats();
+      document.getElementById('statPlayed').textContent = stats.played;
+      document.getElementById('statStreak').textContent = stats.streak;
+      document.getElementById('statBest').textContent = `${stats.bestYards.toLocaleString()} yds`;
+      document.getElementById('statsPlayed').textContent = stats.played;
+      document.getElementById('statsStreak').textContent = stats.streak;
+      document.getElementById('statsBest').textContent = `${stats.bestYards.toLocaleString()} yds`;
+
+      const d = new Date();
+      document.getElementById('dailyDateBadge').textContent = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+      const dailyBtn = document.getElementById('dailyModeBtn');
+      const dailyTitle = document.getElementById('dailyBtnTitle');
+      const dailyDesc = document.getElementById('dailyBtnDesc');
+      if (isDailyLockedForToday()) {
+        dailyBtn.className = 'group relative overflow-hidden p-4 rounded-2xl bg-links-900/70 border border-cream-50/10 text-emerald-200/60 font-bold text-left opacity-75 cursor-not-allowed transition-all';
+        dailyTitle.textContent = 'Daily Completed ✓';
+        dailyDesc.textContent = 'Come back tomorrow for a new daily round';
+      } else {
+        dailyBtn.className = 'group relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-links-950 font-bold text-left shadow-lg shadow-gold-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all';
+        dailyTitle.textContent = 'Daily Round';
+        dailyDesc.textContent = 'Fixed 7-prompt mix of Golf & Video Games';
+      }
+    }
+
+    function navigateTo(view) {
+      clearInterval(timerInterval);
+      ['homeScreen', 'gameScreen', 'scorecardScreen', 'howScreen', 'statsScreen', 'settingsScreen'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(`${view}Screen`).classList.remove('hidden');
+      if (view === 'home' || view === 'stats') updateStatsViews();
+      if (view === 'settings') applySettingsUI();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastContent').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-[-10px]');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-[-10px]');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 5. NORMALIZATION & FAIR DAMERAU-LEVENSHTEIN AUTOCORRECT
+    // =========================================================================
+    function normalizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/['’"`]/g, '')
+        .replace(/[^a-z0-9\s-]/g, ' ')
+        .replace(/\b(the|a|an)\b/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function capitalize(s) {
+      return s.replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function damerauLevenshtein(a, b) {
+      const m = a.length, n = b.length;
+      if (!m) return n;
+      if (!n) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+          if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+            dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + 1);
+          }
+        }
+      }
+      return dp[m][n];
+    }
+
+    function evaluateAnswer(promptObj, rawInput) {
+      const cleaned = normalizeText(rawInput);
+      if (!cleaned) return { matched: false };
+
+      const tierOrder = ['parillion', 'deep', 'rare', 'uncommon', 'clever', 'common'];
+
+      // 1. Exact match
+      for (const tKey of tierOrder) {
+        const list = promptObj.answers[tKey] || [];
+        for (const ans of list) {
+          if (normalizeText(ans) === cleaned) {
+            return { matched: true, display: capitalize(ans), tier: TIERS[tKey], fact: promptObj.facts[tKey] };
+          }
+        }
+      }
+
+      // 2. Single closest fair autocorrect suggestion (if enabled)
+      if (getSettings().autocorrect && cleaned.length >= 3) {
+        let best = null;
+        for (const tKey of tierOrder) {
+          const list = promptObj.answers[tKey] || [];
+          for (const ans of list) {
+            const normAns = normalizeText(ans);
+            const maxLen = Math.max(cleaned.length, normAns.length);
+            const dist = damerauLevenshtein(cleaned, normAns);
+            const similarity = 1 - dist / maxLen;
+            const maxAllowed = maxLen <= 5 ? 1 : (maxLen <= 11 ? 2 : 3);
+            if (dist <= maxAllowed && similarity >= 0.6) {
+              if (!best || dist < best.dist || (dist === best.dist && similarity > best.similarity)) {
+                best = { ans, tKey, dist, similarity };
+              }
+            }
+          }
+        }
+        if (best) {
+          return {
+            matched: false,
+            suggestion: {
+              display: capitalize(best.ans),
+              tier: TIERS[best.tKey],
+              fact: promptObj.facts[best.tKey]
+            }
+          };
+        }
+      }
+
+      return { matched: false };
+    }
+
+    // =========================================================================
+    // 6. GAME FLOW
+    // =========================================================================
+    function seededShuffle(array, seedStr) {
+      let hash = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) {
+        hash ^= seedStr.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        hash = Math.imul(hash ^ (hash >>> 15), 2246822507);
+        hash = Math.imul(hash ^ (hash >>> 13), 3266489909);
+        const rand = ((hash ^ (hash >>> 16)) >>> 0) / 4294967296;
+        const j = Math.floor(rand * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function randomShuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startGame(mode) {
+      initAudio();
+      if (mode === 'daily' && isDailyLockedForToday()) {
+        showToast("You already completed today's Daily Round! Come back tomorrow.");
+        return;
+      }
+      currentMode = mode;
+      const golfPool = PROMPTS.filter(p => p.category === 'Golf');
+      const gamesPool = PROMPTS.filter(p => p.category === 'Video Games');
+
+      if (mode === 'daily') {
+        const key = getTodayKey();
+        const g = seededShuffle(golfPool, key + '-g').slice(0, 4);
+        const v = seededShuffle(gamesPool, key + '-v').slice(0, 3);
+        roundPrompts = seededShuffle([...g, ...v], key + '-mix');
+        document.getElementById('modeLabel').textContent = 'Daily Round';
+      } else if (mode === 'golf') {
+        roundPrompts = randomShuffle(golfPool).slice(0, 6);
+        document.getElementById('modeLabel').textContent = 'Golf Only';
+      } else if (mode === 'games') {
+        roundPrompts = randomShuffle(gamesPool).slice(0, 6);
+        document.getElementById('modeLabel').textContent = 'Video Games Only';
+      } else {
+        roundPrompts = randomShuffle(PROMPTS).slice(0, TOTAL_HOLES);
+        document.getElementById('modeLabel').textContent = 'Unlimited / Random';
+      }
+
+      currentHoleIndex = 0;
+      roundResults = [];
+      totalPoints = 0;
+      navigateTo('game');
+      loadHole();
+    }
+
+    function clearInlinePrompts() {
+      pendingAutocorrect = null;
+      document.getElementById('inlineError').classList.add('hidden');
+      document.getElementById('autocorrectPrompt').classList.add('hidden');
+    }
+
+    function handleInputChange() {
+      clearInlinePrompts();
+    }
+
+    function loadHole() {
+      isLocked = false;
+      clearInlinePrompts();
+      const p = roundPrompts[currentHoleIndex];
+      document.getElementById('holeBadge').textContent = `Hole ${currentHoleIndex + 1} / ${roundPrompts.length}`;
+      document.getElementById('runningYards').textContent = `${(totalPoints * 10).toLocaleString()} yds`;
+
+      const catBadge = document.getElementById('categoryBadge');
+      catBadge.textContent = p.category;
+      if (p.category === 'Golf') {
+        catBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+      } else {
+        catBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-400/30';
+      }
+
+      document.getElementById('promptText').textContent = p.prompt;
+      document.getElementById('answerForm').classList.remove('hidden');
+      document.getElementById('feedbackArea').classList.add('hidden');
+      document.getElementById('sampleAnswersBox').classList.add('hidden');
+      document.getElementById('sampleToggleIcon').textContent = '▸';
+
+      const input = document.getElementById('answerInput');
+      input.value = '';
+      setTimeout(() => input.focus(), 60);
+
+      document.getElementById('ballTrail').style.width = '0%';
+      document.getElementById('ballMarker').style.left = '0%';
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      const limit = getSettings().seconds;
+      const bar = document.getElementById('timerBar');
+      const txt = document.getElementById('timerText');
+
+      if (limit === 0) {
+        bar.style.width = '100%';
+        bar.className = 'h-full bg-gradient-to-r from-emerald-400 to-gold-400';
+        txt.textContent = '∞';
+        txt.className = 'font-mono font-bold text-sm px-2.5 py-1 rounded-lg bg-links-950/70 text-emerald-300 border border-cream-50/10';
+        return;
+      }
+
+      timeRemaining = limit;
+      lastTickSecond = 6;
+      const startTime = Date.now();
+      timerInterval = setInterval(() => {
+        const elapsed = (Date.now() - startTime) / 1000;
+        timeRemaining = Math.max(0, limit - elapsed);
+        bar.style.width = `${(timeRemaining / limit) * 100}%`;
+        txt.textContent = `${Math.ceil(timeRemaining)}s`;
+
+        if (timeRemaining <= 5 && timeRemaining > 0) {
+          bar.className = 'h-full bg-rose-500 transition-all duration-100 ease-linear timer-urgent';
+          txt.className = 'font-mono font-bold text-sm px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-400/40 timer-urgent';
+          const secCeil = Math.ceil(timeRemaining);
+          if (secCeil < lastTickSecond) { lastTickSecond = secCeil; playTick(); }
+        } else {
+          bar.className = 'h-full bg-gradient-to-r from-emerald-400 to-gold-400 transition-all duration-100 ease-linear';
+          txt.className = 'font-mono font-bold text-sm px-2.5 py-1 rounded-lg bg-links-950/70 text-emerald-300 border border-cream-50/10';
+        }
+
+        if (timeRemaining <= 0) {
+          clearInterval(timerInterval);
+          if (!isLocked) {
+            handleResult('(Timed Out)', { tier: TIERS.miss, fact: 'Shot clock expired! That\'s a stroke penalty and 0 yards.' });
+          }
+        }
+      }, 60);
+    }
+
+    function submitAnswer(e) {
+      e.preventDefault();
+      if (isLocked) return;
+
+      if (pendingAutocorrect) {
+        confirmAutocorrect();
+        return;
+      }
+
+      const val = document.getElementById('answerInput').value.trim();
+      if (!val) return;
+
+      const p = roundPrompts[currentHoleIndex];
+      const evaluation = evaluateAnswer(p, val);
+
+      if (evaluation.matched) {
+        clearInterval(timerInterval);
+        handleResult(evaluation.display, evaluation);
+      } else if (evaluation.suggestion) {
+        pendingAutocorrect = evaluation.suggestion;
+        document.getElementById('autocorrectWord').textContent = evaluation.suggestion.display;
+        document.getElementById('autocorrectPrompt').classList.remove('hidden');
+        document.getElementById('inlineError').classList.add('hidden');
+      } else {
+        const errEl = document.getElementById('inlineError');
+        errEl.textContent = `"${val}" is not in database. Try another answer!`;
+        errEl.classList.remove('hidden');
+        document.getElementById('autocorrectPrompt').classList.add('hidden');
+        document.getElementById('answerInput').select();
+      }
+    }
+
+    function confirmAutocorrect() {
+      if (!pendingAutocorrect || isLocked) return;
+      const choice = pendingAutocorrect;
+      clearInlinePrompts();
+      clearInterval(timerInterval);
+      handleResult(choice.display, choice);
+    }
+
+    function dismissAutocorrect() {
+      clearInlinePrompts();
+      document.getElementById('answerInput').focus();
+    }
+
+    function skipPrompt() {
+      if (isLocked) return;
+      clearInlinePrompts();
+      clearInterval(timerInterval);
+      handleResult('(Skipped)', { tier: TIERS.miss, fact: 'You picked up the ball and moved to the next tee box.' });
+    }
+
+    function handleResult(userPick, evaluation) {
+      isLocked = true;
+      const p = roundPrompts[currentHoleIndex];
+      const { tier, fact } = evaluation;
+      const yards = tier.pts * 10;
+      totalPoints += tier.pts;
+      roundResults.push({ prompt: p, userPick, tier, yards });
+      playTierSound(tier.key);
+
+      document.getElementById('answerForm').classList.add('hidden');
+      document.getElementById('feedbackArea').classList.remove('hidden');
+      document.getElementById('userPickDisplay').textContent = userPick;
+
+      const badge = document.getElementById('tierBadge');
+      badge.textContent = tier.label;
+      badge.className = `inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wide ${tier.badgeClass}`;
+
+      document.getElementById('pointsEarnedDisplay').textContent = `+${yards.toLocaleString()} yds`;
+      document.getElementById('rawPointsDisplay').textContent = `${tier.pts} pts`;
+      document.getElementById('runningYards').textContent = `${(totalPoints * 10).toLocaleString()} yds`;
+      document.getElementById('flavorText').textContent = fact;
+
+      buildSampleAnswersBox(p);
+      document.getElementById('nextBtn').textContent =
+        currentHoleIndex + 1 === roundPrompts.length ? 'View Clubhouse Scorecard →' : 'Next Hole →';
+
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          document.getElementById('ballTrail').style.width = `${tier.pts}%`;
+          document.getElementById('ballMarker').style.left = `${tier.pts}%`;
+        }, 50);
+      });
+    }
+
+    function buildSampleAnswersBox(p) {
+      const box = document.getElementById('sampleAnswersBox');
+      box.innerHTML = `
+        <div><span class="text-gold-400 font-bold">Par-illion (1,000 yds):</span> ${(p.answers.parillion || []).slice(0, 4).map(capitalize).join(', ')}</div>
+        <div><span class="text-purple-300 font-bold">Eagle (850 yds):</span> ${(p.answers.deep || []).slice(0, 4).map(capitalize).join(', ')}</div>
+        <div><span class="text-sky-300 font-bold">Birdie (600 yds):</span> ${(p.answers.rare || []).slice(0, 4).map(capitalize).join(', ')}</div>
+        <div><span class="text-amber-300 font-bold">Too Clever (150 yds):</span> ${(p.answers.clever || []).slice(0, 3).map(capitalize).join(', ')}</div>
+      `;
+    }
+
+    function toggleSamples() {
+      const box = document.getElementById('sampleAnswersBox');
+      const isHidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !isHidden);
+      document.getElementById('sampleToggleIcon').textContent = isHidden ? '▾' : '▸';
+    }
+
+    function nextPrompt() {
+      currentHoleIndex++;
+      if (currentHoleIndex >= roundPrompts.length) showScorecard();
+      else loadHole();
+    }
+
+    // =========================================================================
+    // 7. SCORECARD & SHARE
+    // =========================================================================
+    function getRankTitle(pts, maxPts) {
+      const ratio = pts / maxPts;
+      if (ratio >= 0.85) return 'One in a Par-illion Legend 🏆';
+      if (ratio >= 0.68) return 'Course Record Holder';
+      if (ratio >= 0.50) return 'Tour Pro';
+      if (ratio >= 0.34) return 'Club Champion';
+      if (ratio >= 0.20) return 'Weekend Warrior';
+      return 'Driving Range Rookie';
+    }
+
+    function showScorecard() {
+      const totalYards = totalPoints * 10;
+      const maxPts = roundPrompts.length * 100;
+      const stats = getStats();
+      stats.played += 1;
+      if (totalYards > stats.bestYards) stats.bestYards = totalYards;
+      if (currentMode === 'daily') {
+        const today = getTodayKey();
+        if (stats.lastDailyKey !== today) {
+          stats.streak += 1;
+          stats.lastDailyKey = today;
+        }
+        recordDailyCompletion();
+      }
+      saveStats(stats);
+
+      navigateTo('scorecard');
+      document.getElementById('rankTitle').textContent = getRankTitle(totalPoints, maxPts);
+      document.getElementById('finalYards').textContent = `${totalYards.toLocaleString()} yds`;
+      document.getElementById('finalPoints').textContent = `${totalPoints} / ${maxPts}`;
+
+      document.getElementById('breakdownList').innerHTML = roundResults.map((r, i) => {
+        const topHint = (r.prompt.answers.parillion || []).slice(0, 2).map(capitalize).join(', ');
+        return `
+          <div class="p-4 rounded-2xl bg-links-950/75 border border-cream-50/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono text-emerald-400/80">#${i + 1}</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-200/70">${r.prompt.category}</span>
+              </div>
+              <div class="text-sm font-medium text-cream-50 leading-snug">${r.prompt.prompt}</div>
+              <div class="text-xs text-emerald-100/70">
+                You: <span class="text-cream-50 font-semibold">${r.userPick}</span>
+                <span class="mx-1.5 text-emerald-500/50">•</span>
+                Top Pick: <span class="text-gold-400">${topHint}</span>
+              </div>
+            </div>
+            <div class="flex sm:flex-col items-center sm:items-end justify-between gap-1 shrink-0">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide ${r.tier.badgeClass}">${r.tier.short}</span>
+              <span class="font-serif font-bold text-gold-400 text-base">${r.yards.toLocaleString()} yds</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyScorecard() {
+      const totalYards = totalPoints * 10;
+      const maxPts = roundPrompts.length * 100;
+      const emojiRow = roundResults.map(r => r.tier.emoji).join('');
+      const modeTitle = currentMode === 'daily' ? `Daily (${getTodayKey()})` : document.getElementById('modeLabel').textContent;
+      const text = `PAR-ILLION ⛳ ${modeTitle}\n${emojiRow}\n${totalYards.toLocaleString()} yds (${totalPoints}/${maxPts} pts)\nRank: ${getRankTitle(totalPoints, maxPts)}`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Emoji scorecard copied! ⛳');
+      } catch (e) {
+        showToast('Could not copy automatically.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Boot
+    applySettingsUI();
+    fetchClientIP().then(() => updateStatsViews());
+    navigateTo('home');
+  </script>
+</body>
+</html>
